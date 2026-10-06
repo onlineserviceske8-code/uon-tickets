@@ -3,7 +3,13 @@
 // Status polling: /api/payments/status/:sessionId
 
 import nodeFetch from 'node-fetch';
+import http from 'http';
+import https from 'https';
 import { createHmac, timingSafeEqual } from 'crypto';
+
+// Reuse TCP/TLS connections so warm instances skip DNS + handshake on every call.
+const keepAliveAgent = new https.Agent({ keepAlive: true, maxSockets: 8, maxFreeSockets: 8, keepAliveMsecs: 60000 });
+const plainAgent = new http.Agent({ keepAlive: true, maxSockets: 8, maxFreeSockets: 8 });
 
 function generateQRCode(data) {
   return 'https://uon-tickets.vercel.app';
@@ -97,25 +103,25 @@ const FAILURE_THRESHOLD = 3;
 const TEST_MODE = process.env.TEST_MODE === '1';
 
 const EVENT_DATA = {
-  id: 'ImFvys',
-  name: 'UON IS A COUNTRY',
-  date: '2026-09-24T16:00:00+03:00',
-  venue: 'TAIFA HALL',
-  address: 'MAIN CAMPUS, NAIROBI, KENYA',
-  description: 'Step into a world where UON IS A COUNTRY. Experience the culture, the energy, and the unity that makes the University of Nairobi a nation within a nation. Join us for an unforgettable celebration of art, culture, and entertainment.',
+  id: 'unifest2026',
+  name: 'University Fest 2026',
+  date: '2026-10-06T18:00:00+03:00',
+  venue: 'Main Auditorium',
+  address: 'University Campus, Nairobi, Kenya',
+  description: 'Join us for University Fest 2026 - the biggest student celebration of the year! Experience amazing performances, cultural showcases, food festivals, and entertainment from talented students across all faculties. A day of unity, creativity, and unforgettable memories.',
   status: 'published',
   banner: 'https://uon-tickets.vercel.app/poster.jpg',
-  organizer: 'Shaif Aol',
-  category: 'Arts, Culture & Entertainment',
-  attendeesCount: 200,
+  organizer: 'University Student Council',
+  category: 'University Festival',
+  attendeesCount: 500,
   ticketTypes: [
-    { id: 'students', name: 'STUDENTS', price: 100, quantity: 50, sold: 0, maxPerOrder: 50, currency: 'KES', type: 'INDIVIDUAL' },
-    { id: 'staff', name: 'STAFF/ALUMNI/NON-STUDENTS', price: 500, quantity: 50, sold: 0, maxPerOrder: 50, currency: 'KES', type: 'INDIVIDUAL' },
-    { id: 'vvip', name: 'VVIP', price: 1000, quantity: 50, sold: 0, maxPerOrder: 50, currency: 'KES', type: 'INDIVIDUAL' },
+    { id: 'students', name: 'STUDENTS', price: 100, quantity: 200, sold: 0, maxPerOrder: 10, currency: 'KES', type: 'INDIVIDUAL' },
+    { id: 'staff', name: 'STAFF & ALUMNI', price: 300, quantity: 100, sold: 0, maxPerOrder: 5, currency: 'KES', type: 'INDIVIDUAL' },
+    { id: 'vvip', name: 'VVIP', price: 800, quantity: 50, sold: 0, maxPerOrder: 4, currency: 'KES', type: 'INDIVIDUAL' },
   ],
   paymentMethods: ['MPESA', 'CARD', 'AIRTEL_MONEY'],
   allowPartialPayments: false,
-  paymentDeadline: '2026-09-24T23:59:59+03:00',
+  paymentDeadline: '2026-10-07T06:00:00+03:00',
   coordinates: { lat: -1.2797442, lng: 36.8160935 },
 };
 
@@ -154,8 +160,11 @@ async function getVal(key) {
 
 async function setVal(key, data, ttl = null) {
   if (USE_REDIS) {
-    await redisRequest('set', key, JSON.stringify(data));
-    if (ttl) await redisRequest('expire', key, ttl);
+    if (ttl) {
+      await redisRequest('setex', key, ttl, JSON.stringify(data));
+    } else {
+      await redisRequest('set', key, JSON.stringify(data));
+    }
   }
   store.set(key, data);
 }
@@ -166,8 +175,10 @@ async function getOrderById(id) {
 }
 
 async function setOrder(order) {
-  await setVal(`order:${order.id}`, order, 21600);
-  await setVal(`session:${order.sessionId}`, order.id, 21600);
+  await Promise.all([
+    setVal(`order:${order.id}`, order, 21600),
+    setVal(`session:${order.sessionId}`, order.id, 21600),
+  ]);
 }
 
 async function getOrderBySession(sessionId) {
@@ -181,8 +192,10 @@ async function getPayment(sessionId) {
 }
 
 async function setPayment(p) {
-  await setVal(`payment:${p.sessionId}`, p, 21600);
-  if (p.transactionRequestId) await setVal(`txn:${p.transactionRequestId}`, p.sessionId, 21600);
+  await Promise.all([
+    setVal(`payment:${p.sessionId}`, p, 21600),
+    p.transactionRequestId ? setVal(`txn:${p.transactionRequestId}`, p.sessionId, 21600) : Promise.resolve(),
+  ]);
 }
 
 async function lipawinRequest(url, payload, extraHeaders = {}) {
@@ -194,8 +207,10 @@ async function lipawinRequest(url, payload, extraHeaders = {}) {
         'Content-Type': 'application/json', 
         'Accept': 'application/json',
         'X-Api-Key': API_KEY,
+        'Connection': 'keep-alive',
         ...extraHeaders
       },
+      agent: url.startsWith('https:') ? keepAliveAgent : plainAgent,
       body: JSON.stringify(payload),
     });
     console.log('LipaWin response status:', response.status);
@@ -334,11 +349,8 @@ const securityHeaders = {
   'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://lipawin.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
 };
 
-async function confirmOrder(order, payment) {
-  order.paymentStatus = 'paid';
-  order.status = 'confirmed';
-  order.paidAt = new Date().toISOString();
-  order.tickets = (order.items || []).flatMap(item => {
+function generateTickets(order) {
+  return (order.items || []).flatMap(item => {
     return Array.from({ length: item.quantity }, () => {
       const ticketData = {
         orderId: order.id,
@@ -356,6 +368,13 @@ async function confirmOrder(order, payment) {
       };
     });
   });
+}
+
+async function confirmOrder(order, payment) {
+  order.paymentStatus = 'paid';
+  order.status = 'confirmed';
+  order.paidAt = new Date().toISOString();
+  order.tickets = (order.tickets && order.tickets.length) ? order.tickets : generateTickets(order);
   await setOrder(order);
   if (payment) { payment.status = 'completed'; payment.completedAt = new Date().toISOString(); await setPayment(payment); }
   try { await sendTicketEmail(order, EVENT_DATA); } catch (e) { console.error('Ticket email failed:', e); }
@@ -548,6 +567,7 @@ export async function fetch(req) {
       status: 'pending', paymentStatus: 'pending', sessionId,
       createdAt: new Date().toISOString(),
       expiresAt: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
+      tickets: generateTickets({ id: orderId, orderNumber, items, customer }),
     };
     await setOrder(order);
 
