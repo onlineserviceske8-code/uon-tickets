@@ -25,18 +25,29 @@ jobs:
           set -euo pipefail
           cd profreehost-deploy
           count=0
+          failed=0
           while IFS= read -r -d '' f; do
             rel="${f#./}"
             remote="${REMOTE_DIR%/}/$rel"
+            echo "uploading $rel"
+            set +e
             curl --fail --silent --show-error \
               --ftp-create-dirs --ftp-pasv \
               --connect-timeout 20 --max-time 120 \
               --user "$FTP_USER:$FTP_PASS" \
               --upload-file "$f" "ftp://$FTP_HOST$remote"
-            echo "uploaded $rel"
-            count=$((count + 1))
+            code=$?
+            set -e
+            if [ "$code" -eq 0 ]; then
+              echo "  OK $rel"
+              count=$((count + 1))
+            else
+              echo "  FAILED $rel (curl $code)"
+              failed=$((failed + 1))
+            fi
           done < <(find . -type f -print0)
-          echo "Uploaded $count files"
+          echo "Uploaded $count files, $failed failed"
+          if [ "$failed" -gt 0 ]; then exit 1; fi
 
       - name: Keep zip as run artifact
         uses: actions/upload-artifact@v4
