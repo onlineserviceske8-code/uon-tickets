@@ -1,0 +1,29 @@
+name: Debug ProFreeHost FTP
+
+on:
+  workflow_dispatch:
+
+jobs:
+  debug:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Try FTP login variants
+        env:
+          FTP_HOST: ${{ secrets.PFH_FTP_HOST }}
+          FTP_USER: ${{ secrets.PFH_FTP_USER }}
+          FTP_PASS: ${{ secrets.PFH_FTP_PASS }}
+        run: |
+          set +e
+          short="${FTP_USER#ezyro_}"
+          for host in "$FTP_HOST" ftp.ezyro.com; do
+            for user in "$FTP_USER" "$short"; do
+              for tls in plain tls; do
+                if [ "$tls" = tls ]; then flag="--ssl-reqd"; else flag=""; fi
+                out=$(curl -v --connect-timeout 15 --max-time 25 --ftp-pasv $flag \
+                  --user "$user:$FTP_PASS" "ftp://$host/" 2>&1)
+                code=$?
+                line=$(printf '%s' "$out" | grep -E '^< (230|530|220|331|234)|Login authentication|SSL|TLS|denied' | tail -3 | tr '\n' ' ')
+                echo "host=$host user=$user mode=$tls exit=$code :: $line"
+              done
+            done
+          done
