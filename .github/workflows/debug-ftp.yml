@@ -27,3 +27,12 @@ jobs:
               done
             done
           done
+
+      - name: List FTP root
+        env:
+          FTP_HOST: ${{ secrets.PFH_FTP_HOST }}
+          FTP_USER: ${{ secrets.PFH_FTP_USER }}
+          FTP_PASS: ${{ secrets.PFH_FTP_PASS }}
+        run: |
+          curl --silent --show-error --ftp-pasv \
+            --user "$FTP_USER:$FTP_PASS" "ftp://$FTP_HOST/" | head -60
