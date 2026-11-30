@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /cdn-cgi/
+
+Sitemap: https://talantasportscitykenya.unaux.com/sitemap.xml

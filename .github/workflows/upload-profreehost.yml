@@ -1,0 +1,45 @@
+name: Upload to ProFreeHost
+
+on:
+  workflow_dispatch:
+    inputs:
+      remote_dir:
+        description: 'Remote FTP directory (use /htdocs if / does not work)'
+        required: false
+        default: '/'
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Upload deployment files via FTP
+        env:
+          FTP_HOST: ${{ secrets.PFH_FTP_HOST }}
+          FTP_USER: ${{ secrets.PFH_FTP_USER }}
+          FTP_PASS: ${{ secrets.PFH_FTP_PASS }}
+          REMOTE_DIR: ${{ inputs.remote_dir }}
+        run: |
+          set -euo pipefail
+          cd profreehost-deploy
+          count=0
+          while IFS= read -r -d '' f; do
+            rel="${f#./}"
+            remote="${REMOTE_DIR%/}/$rel"
+            curl --fail --silent --show-error \
+              --ftp-create-dirs --ftp-pasv \
+              --connect-timeout 20 --max-time 120 \
+              --user "$FTP_USER:$FTP_PASS" \
+              --upload-file "$f" "ftp://$FTP_HOST$remote"
+            echo "uploaded $rel"
+            count=$((count + 1))
+          done < <(find . -type f -print0)
+          echo "Uploaded $count files"
+
+      - name: Keep zip as run artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: profreehost-deploy
+          path: profreehost-deploy.zip

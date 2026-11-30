@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Talanta Tickets — Admin</title>
+  <style>
+    @font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:swap;src:url('https://talanta-sports-city-tickets.vercel.app/_next/static/media/barlow_latin_400_normal-s.p.2g-m-43w4inzo.woff2') format('woff2');}
+    @font-face{font-family:'Barlow';font-style:normal;font-weight:600;font-display:swap;src:url('https://talanta-sports-city-tickets.vercel.app/_next/static/media/barlow_latin_600_normal-s.p.20ymm9zt6h9oi.woff2') format('woff2');}
+    @font-face{font-family:'Barlow';font-style:normal;font-weight:700;font-display:swap;src:url('https://talanta-sports-city-tickets.vercel.app/_next/static/media/barlow_latin_700_normal-s.p.3vb5yshewhzs1.woff2') format('woff2');}
+    *{box-sizing:border-box} body{margin:0;font-family:'Barlow',system-ui,Arial,sans-serif;background:#f6f4f0;color:#14121a}
+    button,input{font-family:inherit}
+    .wrap{max-width:1100px;margin:0 auto;padding:20px}
+    .card{background:#fff;border:1px solid #e4e0da;border-radius:12px;padding:16px;margin-bottom:14px}
+    h1{margin:0 0 4px;font-size:28px} .muted{color:#5f5a63}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .btn{border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer;background:#0a7a3d;color:#fff}
+    .btn.sec{background:#ece8e2;color:#14121a}
+    .field{width:100%;padding:11px 12px;border:1px solid #d6d1ca;border-radius:8px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+    .pill{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:700}
+    .ok{background:#e8f3ec;color:#17663a} .bad{background:#fceceb;color:#a3190f} .warn{background:#fff4dc;color:#7a4e00} .info{background:#eef2ff;color:#3730a3}
+    table{width:100%;border-collapse:collapse;font-size:14px} th,td{padding:10px;border-top:1px solid #eee;vertical-align:top;text-align:left}
+    th{color:#5f5a63;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+    .mono{font-family:ui-monospace,Consolas,monospace;font-size:12px;word-break:break-word}
+    .banner{padding:10px 12px;border-radius:10px;margin-bottom:12px;display:none}
+    .hidden{display:none !important}
+    .login{max-width:460px;margin:10vh auto 0}
+    .login label{display:block;font-size:13px;font-weight:700;color:#5f5a63;margin:10px 0 6px}
+  </style>
+</head>
+<body>
+  <div id="loginView" class="wrap login">
+    <div class="card">
+      <h1>Admin Login</h1>
+      <div class="muted">Separate admin panel for server/payment issue notifications. Sign in with <code>ADMIN_TOKEN</code>.</div>
+      <div class="muted">API base: this site via <code>/api</code> (ProFreeHost proxy)</div>
+      <input id="apiBase" type="hidden" value="">
+      <label for="token">Admin token / password</label>
+      <input id="token" class="field" type="password" placeholder="ADMIN_TOKEN" autocomplete="current-password">
+      <div class="row" style="margin-top:14px">
+        <button class="btn" onclick="login()">Log in</button>
+      </div>
+      <div id="loginMsg" class="banner"></div>
+    </div>
+  </div>
+
+  <div id="appView" class="wrap hidden">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <h1 style="margin:0">Admin Alerts</h1>
+          <div class="muted">Calls <span class="mono" id="apiLabel"></span> using your <code>ADMIN_TOKEN</code>. Auto-refreshes every 20s.</div>
+        </div>
+        <div class="row">
+          <button class="btn sec" onclick="refreshAll()">Refresh</button>
+          <button class="btn sec" onclick="testAlert()">Send test alert</button>
+          <button class="btn sec" onclick="logout()">Log out</button>
+        </div>
+      </div>
+      <div id="msg" class="banner"></div>
+    </div>
+
+    <div class="grid">
+      <div class="card"><div class="muted">API / Redis</div><div id="s-health" style="font-size:22px;font-weight:700;margin-top:4px">—</div></div>
+      <div class="card"><div class="muted">Unresolved critical/error</div><div id="s-critical" style="font-size:22px;font-weight:700;margin-top:4px">—</div></div>
+      <div class="card"><div class="muted">LipaWin configured</div><div id="s-lipa" style="font-size:22px;font-weight:700;margin-top:4px">—</div></div>
+      <div class="card"><div class="muted">Last check</div><div id="s-time" style="font-size:16px;font-weight:700;margin-top:8px">—</div></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 10px;font-size:18px">Recent alerts</h2>
+      <div style="overflow:auto">
+        <table>
+          <thead><tr><th>Time</th><th>Level</th><th>Source</th><th>Message</th><th>Status</th><th></th></tr></thead>
+          <tbody id="alerts"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+<script>
+const DEFAULT_API = '';
+const apiBaseEl = document.getElementById('apiBase');
+const tokenEl = document.getElementById('token');
+apiBaseEl.value = '';
+let lastAlertKey = '';
+let timer = null;
+
+function API(){ return ''; }
+function tok(){ return localStorage.getItem('talanta_admin_token') || ''; }
+function show(el, on){ document.getElementById(el).classList.toggle('hidden', !on); }
+function banner(id, text, kind='info'){ const el=document.getElementById(id); if(!text){ el.style.display='none'; return; } el.className='banner '+(kind==='error'?'bad':kind==='warn'?'warn':'info'); el.textContent=text; el.style.display='block'; }
+function esc(s){ return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function pill(level){ const l=String(level||'').toLowerCase(); const cls=l==='critical'||l==='error'?'bad':l==='warning'?'warn':l==='info'?'info':'ok'; return `<span class="pill ${cls}">${esc(level||'')}</span>`; }
+
+async function api(path, opts={}){
+  const t = tok(); if(!t) throw new Error('Missing ADMIN_TOKEN');
+  const r = await fetch((path.startsWith('http')?path:API()+path), { ...opts, headers: { 'Authorization':'Bearer '+t, 'Content-Type':'application/json', ...(opts.headers||{}) } });
+  const d = await r.json().catch(()=>({}));
+  if(!r.ok){ if(r.status===401) logout(false); throw new Error(d.error || ('Request failed: '+r.status)); }
+  return d;
+}
+
+async function login(){
+  try{
+    banner('loginMsg','');
+    const base = '';
+    const token = tokenEl.value.trim();
+    if(!token) throw new Error('Enter admin token');
+    const r = await fetch(base + '/api/admin/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ token }) });
+    const d = await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(d.error || 'Login failed');
+    localStorage.setItem('talanta_admin_token', token);
+    tokenEl.value = '';
+    enterApp();
+  }catch(e){ banner('loginMsg', e.message, 'error'); }
+}
+
+function logout(reload=true){
+  localStorage.removeItem('talanta_admin_token');
+  if(timer) clearInterval(timer);
+  if(reload) location.reload();
+  show('appView', false); show('loginView', true);
+}
+
+function enterApp(){
+  show('loginView', false); show('appView', true);
+  document.getElementById('apiLabel').textContent = '/api';
+  refreshAll();
+  if('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(()=>{});
+  timer = setInterval(()=>{ if(tok()) refreshAll(); }, 20000);
+}
+
+function renderAlerts(alerts){
+  const tb=document.getElementById('alerts');
+  if(!alerts || !alerts.length){ tb.innerHTML='<tr><td colspan="6" class="muted">No alerts recorded.</td></tr>'; return; }
+  tb.innerHTML = alerts.map(a=>`<tr>
+    <td class="mono">${esc((a.at||'').replace('T',' ').replace('Z',' UTC'))}</td>
+    <td>${pill(a.level)}</td>
+    <td>${esc(a.source)}</td>
+    <td>${esc(a.message)}${a.meta?`<div class="mono muted" style="margin-top:4px">${esc(a.meta)}</div>`:''}</td>
+    <td>${a.ack?'<span class="pill ok">ack</span>':'<span class="pill warn">open</span>'}</td>
+    <td>${a.ack?'':`<button class="btn sec" style="padding:6px 10px" onclick="ack('${esc(a.id)}')">Ack</button>`}</td>
+  </tr>`).join('');
+  const newest = alerts.find(a=>!a.ack && ['critical','error','warning'].includes(String(a.level).toLowerCase()));
+  if(newest && newest.id && newest.id !== lastAlertKey){
+    lastAlertKey = newest.id;
+    if(Notification.permission === 'granted') new Notification('Talanta server alert', { body: newest.source+': '+newest.message });
+    banner('msg','New issue: '+newest.message, newest.level==='critical'?'error':'warn');
+  }
+}
+
+async function refreshAll(){
+  try{
+    banner('msg','');
+    const s = await api('/api/admin/status');
+    document.getElementById('s-health').innerHTML = `<span class="pill ${s.ok?'ok':'bad'}">${s.ok?'OK':'ISSUE'}</span> <span class="muted" style="font-size:14px">Redis: ${esc(s.redis)}</span>`;
+    document.getElementById('s-critical').textContent = s.unresolvedCritical ?? '—';
+    document.getElementById('s-lipa').innerHTML = `<span class="pill ${s.lipawinConfigured?'ok':'warn'}">${s.lipawinConfigured?'Yes':'No'}</span>`;
+    document.getElementById('s-time').textContent = new Date(s.timestamp||Date.now()).toLocaleString();
+    renderAlerts(s.recentAlerts || []);
+  }catch(e){ banner('msg', e.message, 'error'); }
+}
+async function ack(id){ try{ await api('/api/admin/alerts/ack',{method:'POST',body:JSON.stringify({id})}); refreshAll(); }catch(e){ banner('msg', e.message, 'error'); } }
+async function testAlert(){ try{ await api('/api/admin/alerts/test',{method:'POST',body:'{}'}); banner('msg','Test alert created.','info'); refreshAll(); }catch(e){ banner('msg', e.message, 'error'); } }
+
+if(tok()) enterApp(); else show('loginView', true);
+tokenEl.addEventListener('keydown', e=>{ if(e.key==='Enter') login(); });
+</script>
+</body>
+</html>

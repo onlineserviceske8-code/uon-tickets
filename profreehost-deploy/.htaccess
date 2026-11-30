@@ -1,0 +1,23 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+  Options -MultiViews
+
+  # 1) Send every /api/... call to the PHP proxy (keeps the browser same-origin).
+  RewriteCond %{REQUEST_URI} !^/api/index\.php$
+  RewriteRule ^api/(.*)$ /api/index.php [L,QSA]
+
+  # 2) Clean seat URL -> real static file.
+  RewriteRule ^events/fc-bayern-munchen-vs-afc-ajax/seats/?$ /events/fc-bayern-munchen-vs-afc-ajax/seats.html [L]
+
+  # 3) Mirror Vercel's catch-all: unknown paths render the homepage.
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ /index.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "DENY"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

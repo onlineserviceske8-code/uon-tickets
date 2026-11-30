@@ -1,0 +1,573 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buy Tickets — Bayern Munich vs Ajax | Talanta Sports City</title>
+<meta name="description" content="Select seats and buy tickets for Bayern Munich vs Ajax at Raila Odinga International Stadium, Talanta Sports City, Nairobi. Secure your Talanta tickets online."/>
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"/>
+<meta name="keywords" content="Talanta, Talanta Sports City, Talanta tickets, Bayern Munich vs Ajax tickets, Raila Odinga International Stadium, Nairobi tickets"/>
+<link rel="canonical" href="https://talantasportscitykenya.unaux.com/events/fc-bayern-munchen-vs-afc-ajax/seats"/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="Talanta Sports City"/>
+<meta property="og:title" content="Buy Tickets — Bayern Munich vs Ajax | Talanta Sports City"/>
+<meta property="og:description" content="Select seats and buy tickets for Bayern Munich vs Ajax at Talanta Sports City, Nairobi."/>
+<meta property="og:url" content="https://talantasportscitykenya.unaux.com/events/fc-bayern-munchen-vs-afc-ajax/seats"/><style>
+@font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:swap;src:url('/_next/static/media/barlow_latin_400_normal-s.p.2g-m-43w4inzo.woff2') format('woff2');}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:600;font-display:swap;src:url('/_next/static/media/barlow_latin_600_normal-s.p.20ymm9zt6h9oi.woff2') format('woff2');}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:700;font-display:swap;src:url('/_next/static/media/barlow_latin_700_normal-s.p.3vb5yshewhzs1.woff2') format('woff2');}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:800;font-display:swap;src:url('/_next/static/media/barlow_latin_800_normal-s.p.2rjc83gxf2xxe.woff2') format('woff2');}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+button, input, select, textarea {
+    font-family: inherit;
+}
+body {
+    font-family: 'Barlow', system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #fff;
+    color: #111820;
+}
+/* HEADER */
+.event-header {
+    height: 108px;
+    display: flex;
+    align-items: center;
+    padding: 20px 25px;
+    border-bottom: 1px solid #ddd;
+    gap: 20px;
+}
+.back-button {
+    background: #f0efed;
+    border: none;
+    padding: 20px;
+    font-size: 25px;
+    cursor: pointer;
+}
+.event-image {
+    width: 73px;
+    height: 73px;
+    background: #ddd;
+    border-radius: 5px;
+    object-fit: cover;
+}
+.event-info h2 {
+    font-size: 21px;
+    margin-bottom: 8px;
+}
+.event-info p {
+    color: #75808d;
+    font-size: 14px;
+}
+.header-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 30px;
+    font-size: 19px;
+    font-weight: bold;
+}
+/* MAIN LAYOUT */
+.main-container {
+    display: grid;
+    grid-template-columns: 70% 30%;
+    gap: 15px;
+    padding: 15px;
+    height: calc(100vh - 155px);
+}
+/* STADIUM CONTAINER */
+.stadium-container {
+    background: #edf0f5;
+    position: relative;
+    border: 1px solid #e1e3e7;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.stadium-svg {
+    width: 90%;
+    height: 90%;
+}
+.field {
+    fill: #86c69b;
+    stroke: white;
+    stroke-width: 2;
+}
+.seat {
+    fill: #d0d5dd;
+    stroke: #aeb5c0;
+    stroke-width: 1;
+    cursor: pointer;
+}
+.seat:hover {
+    fill: #78a8ff;
+}
+.seat.available {
+    fill: #a9c8ff;
+}
+.seat.selected {
+    fill: #d00000;
+}
+.seat.sold {
+    fill: #3d4652;
+}
+.seat-label {
+    font-size: 13px;
+    font-weight: bold;
+    fill: #68717e;
+    text-anchor: middle;
+    pointer-events: none;
+}
+/* MAP CONTROLS */
+.map-controls {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    display: flex;
+    gap: 10px;
+}
+.map-controls button {
+    width: 43px;
+    height: 43px;
+    background: white;
+    border: 1px solid #ddd;
+    font-size: 23px;
+    cursor: pointer;
+}
+.level-buttons {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    display: flex;
+    gap: 8px;
+}
+.level-buttons button {
+    background: #101820;
+    color: white;
+    border: none;
+    padding: 17px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.legend {
+    position: absolute;
+    top: 100px;
+    right: 15px;
+    background: white;
+    padding: 12px;
+    font-size: 13px;
+    line-height: 27px;
+}
+.legend span {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    border-radius: 4px;
+    margin-right: 8px;
+}
+.available-color { background: #5588f5; }
+.selected-color { background: red; }
+.taken-color { background: #c3c9d2; }
+.sold-color { background: #3d4652; }
+/* BOOKING PANEL */
+.booking-panel {
+    border: 1px solid #e0e0e0;
+    overflow-y: auto;
+    padding: 20px;
+}
+.captcha {
+    height: 85px;
+    border: 1px solid #ddd;
+    background: #fafafa;
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    margin-bottom: 30px;
+    gap: 10px;
+}
+.captcha input {
+    width: 30px;
+    height: 30px;
+}
+.ticket-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+.ticket-heading h2 {
+    font-size: 22px;
+}
+.quantity {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+.quantity button {
+    width: 45px;
+    height: 45px;
+    background: white;
+    border: 1px solid #777;
+    font-size: 22px;
+    font-family: inherit;
+    cursor: pointer;
+}
+.quantity strong {
+    font-size: 24px;
+    font-family: inherit;
+    font-weight: 700;
+}
+/* TICKET CARDS */
+.ticket-cards {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    margin-bottom: 18px;
+}
+.ticket-card {
+    min-width: 185px;
+    height: 90px;
+    border: 1px solid #ddd;
+    padding: 15px;
+    color: #aaa;
+    cursor: pointer;
+    border-radius: 8px;
+    background: #fff;
+    transition: border-color .15s, box-shadow .15s, color .15s;
+}
+.ticket-card:hover { border-color: #0a7a3d; color: #111820; }
+.ticket-card.selected {
+    border: 2px solid #0a7a3d;
+    color: #111820;
+    background: #f2fbf6;
+    box-shadow: 0 0 0 2px rgba(10,122,61,.12);
+}
+.ticket-card.soldout {
+    opacity: .55;
+    cursor: not-allowed;
+    background: #f7f7f7;
+}
+.ticket-card strong {
+    display: block;
+    margin-top: 5px;
+    font-size: 20px;
+}
+/* FIND SEATS BUTTON */
+.find-seats {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    background: #0a7a3d;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 14px;
+}
+.find-seats:hover {
+    background: #0e9a4c;
+}
+.find-seats:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+/* SECTION SELECTOR */
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+.section-tabs {
+    display: flex;
+    background: #f1efeb;
+    padding: 5px;
+    gap: 5px;
+}
+.section-tabs button {
+    border: none;
+    padding: 13px;
+    background: transparent;
+    cursor: pointer;
+}
+.section-tabs button.active {
+    background: white;
+    font-weight: bold;
+}
+.section-item {
+    border-top: 1px solid #eee;
+    padding: 25px 0;
+    cursor: pointer;
+}
+.section-item h3 {
+    margin-bottom: 7px;
+}
+.section-item p {
+    color: #75808d;
+    font-size: 14px;
+}
+.section-item small {
+    display: block;
+    margin-top: 10px;
+    color: #a0a7b1;
+}
+.status {
+    padding: 10px;
+    border-radius: 8px;
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    display: none;
+}
+.status.success {
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+}
+.status.error {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+.status.info {
+    background: #eff6ff;
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+}
+@media(max-width: 850px) {
+    .main-container {
+        grid-template-columns: 1fr;
+        height: auto;
+    }
+    .stadium-container {
+        height: 550px;
+    }
+    .booking-panel {
+        min-height: 600px;
+    }
+}
+</style></head><body>
+<!-- EVENT HEADER -->
+<header class="event-header">
+  <button class="back-button" onclick="location.href='/'">&#8592;</button>
+  <img class="event-image" src="/brand/match/crest-home-360.webp" alt="">
+  <div class="event-info">
+    <h2>Bayern Munich vs Ajax</h2>
+    <p>Tue 5 Jan 2027 Â· 11:00 Â· Raila Odinga International Stadium, Nairobi</p>
+  </div>
+  <div class="header-actions">
+    
+    <span>Log in</span>
+  </div>
+</header>
+<!-- MAIN CONTENT -->
+<main class="main-container">
+  <!-- STADIUM MAP -->
+  <section class="stadium-container">
+    <div class="map-controls">
+      <button onclick="zoom(1.1)">+</button>
+      <button onclick="zoom(0.9)">-</button>
+    </div>
+    <div class="level-buttons">
+      <button onclick="changeLevel(1)">LEVEL 1</button>
+      <button onclick="changeLevel(2)">LEVEL 2</button>
+      <button onclick="changeLevel(3)">LEVEL 3</button>
+    </div>
+    <div class="legend">
+      <div><span class="available-color"></span>Available</div>
+      <div><span class="selected-color"></span>Selected</div>
+      <div><span class="taken-color"></span>Taken</div>
+      <div><span class="sold-color"></span>Sold out</div>
+    </div>
+    <svg id="stadium" class="stadium-svg" viewBox="0 0 800 650">
+      <g id="stadium-content">
+        <!-- OUTER STADIUM -->
+        <ellipse cx="400" cy="325" rx="270" ry="235" fill="#d4d9e1" stroke="#aeb5c0" stroke-width="2"/>
+        <!-- INNER STADIUM -->
+        <ellipse cx="400" cy="325" rx="190" ry="165" fill="#edf0f5" stroke="#aeb5c0" stroke-width="2"/>
+        <!-- FOOTBALL FIELD -->
+        <rect x="285" y="240" width="230" height="170" class="field"/>
+        <line x1="400" y1="240" x2="400" y2="410" stroke="white" stroke-width="2"/>
+        <circle cx="400" cy="325" r="27" fill="none" stroke="white" stroke-width="2"/>
+        <rect x="285" y="275" width="32" height="100" fill="none" stroke="white" stroke-width="2"/>
+        <rect x="483" y="275" width="32" height="100" fill="none" stroke="white" stroke-width="2"/>
+        <!-- SEATING SECTIONS -->
+        <g id="seats"></g>
+        <!-- STADIUM DIRECTIONS -->
+        <text x="400" y="30" text-anchor="middle" font-weight="bold">WEST</text>
+        <text x="400" y="620" text-anchor="middle" font-weight="bold">EAST</text>
+        <text x="90" y="330" font-weight="bold">SOUTH</text>
+        <text x="690" y="330" font-weight="bold">NORTH</text>
+      </g>
+    </svg>
+  </section>
+  <!-- BOOKING PANEL -->
+  <aside class="booking-panel">
+    <div class="captcha">
+      <input type="checkbox" id="human-check" onchange="toggleHuman()" onclick="toggleHuman()">
+      <span>Verify you are human</span>
+      <strong style="margin-left:auto">CLOUDFLARE</strong>
+    </div>
+    <div class="ticket-heading">
+      <h2>Tickets</h2>
+      <div class="quantity">
+        <button onclick="updateQuantity(-1)">-</button>
+        <strong id="quantity">1</strong>
+        <button onclick="updateQuantity(1)">+</button>
+      </div>
+    </div>
+    <div class="ticket-cards" id="ticket-grid">
+      <div class="ticket-card">
+        PHASE 1<br><strong>KES 2,500</strong><br><span style="font-size:12px;color:#75808d">400 available</span>
+      </div>
+      <div class="ticket-card">
+        PHASE 1<br><strong>KES 3,500</strong><br><span style="font-size:12px;color:#75808d">300 available</span>
+      </div>
+    </div>
+<button class="find-seats" id="btn-checkout" type="button">Proceed to Payment</button>
+    <p class="muted" style="font-size:13px;color:#5f5a63;margin-top:8px">Select a ticket, verify you are human, then proceed.</p>
+    <div class="section-heading">
+      <div>
+        <h3>Or choose a section</h3>
+        <p id="section-count" style="color:#888;margin-top:5px">Level 2 & 3 on sale</p>
+      </div>
+      <div class="section-tabs">
+        <button class="active">Cheapest</button>
+        <button>Section</button>
+      </div>
+    </div>
+    <div id="section-list">
+      <div class="section-item">
+        <h3>Level 3</h3>
+        <p>Upper tier</p>
+        <small>On sale</small>
+      </div>
+      <div class="section-item">
+        <h3>Level 2</h3>
+        <p>Mid tier seating</p>
+        <small>On sale</small>
+      </div>
+      <div class="section-item">
+        <h3>Level 1</h3>
+        <p>Sections 101–128 · 28 sections</p>
+        <small>Not yet on sale</small>
+      </div>
+    </div>
+    <div id="status"></div>
+  </aside>
+</main>
+<script>
+const EVENT_ID="fc-bayern-munchen-vs-afc-ajax";
+const COMMISSION=4;
+const ticketTypes=[
+  {id:"level1",name:"LEVEL 1",price:15000,qty:0,sold:0,maxPerOrder:0,notOnSale:true,label:"Not yet on sale"},
+  {id:"level2",name:"LEVEL 2",price:10000,qty:300,sold:0,maxPerOrder:10},
+  {id:"level3",name:"LEVEL 3",price:3500,qty:200,sold:0,maxPerOrder:10}
+];
+const state={qty:{},selected:null,sessionId:null,orderNumber:null,humanVerified:false};
+const grid=document.getElementById("ticket-grid");
+const btn=document.getElementById("btn-checkout");
+const statusEl=document.getElementById("status");
+function show(s,msg){statusEl.className="status "+s;statusEl.textContent=msg;statusEl.style.display="block";}
+function hide(){statusEl.style.display="none";}
+function formatMoney(k){return "KES "+k.toLocaleString();}
+function updateQuantity(delta){
+  if(!state.selected){show("error","Select a ticket type first");return;}
+  const t=ticketTypes.find(x=>x.id===state.selected);
+  if(!t) return;
+  const avail=t.qty-(t.sold||0);
+  let q=(state.qty[state.selected]||0)+delta;
+  if(q<0) q=0;
+  if(q>avail) q=avail;
+  if(q>t.maxPerOrder) q=t.maxPerOrder;
+  state.qty[state.selected]=q;
+  hide();
+  updateSummary();
+}
+function updateSummary(){
+  let sub=0,n=0;
+  ticketTypes.forEach(t=>{if(state.qty[t.id]>0){sub+=t.price*state.qty[t.id];n+=state.qty[t.id];}});
+  const total=sub+COMMISSION;
+  document.getElementById("quantity").textContent=n;
+  if(!state.humanVerified){btn.textContent="Please verify you are human";return;}
+  if(!state.selected||n<1){btn.textContent="Select ticket type & quantity";return;}
+  btn.textContent="Proceed to Payment ("+formatMoney(total)+")";
+}
+function render(){
+  if(!grid) return;
+  grid.innerHTML="";
+  ticketTypes.forEach(t=>{
+    const avail=t.qty-(t.sold||0);
+    const unavailable=t.notOnSale || avail<=0;
+    const selected=state.selected===t.id && !unavailable;
+    if(selected && (!state.qty[t.id]||state.qty[t.id]<1)) state.qty[t.id]=1;
+    const card=document.createElement("div");
+    card.className="ticket-card"+(unavailable?" soldout":"")+(selected?" selected":"");
+    card.dataset.id=t.id;
+    card.onclick=unavailable?null:()=>{
+      ticketTypes.forEach(x=>{ if(x.id!==t.id) state.qty[x.id]=0; });
+      state.selected=t.id;
+      state.qty[t.id]=1;
+      hide();
+      render();
+    };
+    const priceText = t.price!=null ? formatMoney(t.price) : "TBA";
+    const note = t.notOnSale ? (t.label||"Not yet on sale") : (avail<=0 ? "Sold out" : avail+" available");
+    card.innerHTML="<div>"+t.name+"<br><strong>"+priceText+"</strong><br><span style=\"font-size:12px;color:#75808d\">"+note+"</span></div>";
+    grid.appendChild(card);
+  });
+  updateSummary();
+}
+function toggleHuman(){
+  state.humanVerified=!!document.getElementById("human-check")?.checked;
+  updateSummary();
+}
+function zoom(f){}
+function resetZoom(){}
+function changeLevel(){}
+btn.addEventListener("click",checkout);
+render();
+async function checkout(){
+  if(btn.disabled && btn.textContent==="Creating order…") return;
+  if(!state.selected){show("error","Please select a ticket type (Level 2 or Level 3)");return;}
+  const n=state.qty[state.selected]||0;
+  if(!n||n<1){show("error","Select at least one ticket");return;}
+  if(!state.humanVerified){show("error","Please verify you are human first");return;}
+  btn.disabled=true;btn.textContent="Creating order…";
+  try{
+    const r=await fetch("/api/checkout/initiate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({eventId:EVENT_ID,tickets:[{typeId:state.selected,quantity:n}],customer:{name:"Guest",email:"guest@example.com",phone:"254700000000"}})});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error||"Checkout failed");
+    state.sessionId=d.sessionId;state.orderNumber=d.orderNumber;
+    show("info","Order created. Proceed to payment…");
+    await openPayment(d.sessionId,d.total);
+  }catch(err){show("error",err.message);btn.disabled=false;updateSummary();}
+}
+async function openPayment(sessionId,total){
+  show("info","Redirecting to payment…");
+  const name=prompt("Full Name:","")||"Guest";
+  const email=prompt("Email:","")||"guest@example.com";
+  const phone=prompt("M-Pesa Phone (07XXXXXXXX):","");
+  if(!phone){show("error","Phone number required");btn.disabled=false;updateSummary();return;}
+  btn.disabled=true;btn.textContent="Sending STK Push…";
+  try{
+    let p=phone.replace(/\s/g,"");if(p.startsWith("0"))p="254"+p.slice(1);if(p.startsWith("+"))p=p.slice(1);if(!p.startsWith("254"))p="254"+p;
+    const r=await fetch("/api/payments/mpesa",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sessionId,phoneNumber:p})});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error||"STK push failed");
+    show("info","STK Push sent. Enter PIN on your phone…");
+    pollStatus(sessionId);
+  }catch(err){show("error",err.message);btn.disabled=false;updateSummary();}
+}
+async function pollStatus(sessionId){
+  btn.textContent="Verifying payment…";
+  try{
+    const r=await fetch("/api/payments/status/"+sessionId,{cache:"no-store"});
+    const d=await r.json();
+    if(d.status==="completed"||d.paymentStatus==="paid"){show("success","Payment confirmed! Order "+state.orderNumber+" complete.");btn.textContent="Paid";btn.disabled=true;return;}
+    if(d.status==="failed"||d.paymentStatus==="failed"){show("error","Payment failed: "+(d.failureReason||"Unknown"));btn.textContent="Try Again";btn.disabled=false;return;}
+    setTimeout(()=>pollStatus(sessionId),5000);
+  }catch(err){show("error","Unable to verify payment.");btn.textContent="Try Again";btn.disabled=false;}
+}
+</script></body></html>
