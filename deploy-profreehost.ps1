@@ -3,7 +3,7 @@ param(
     [string]$User = $env:PFH_FTP_USER,
     [string]$Password = $env:PFH_FTP_PASS,
     [string]$LocalDir = (Join-Path $PSScriptRoot 'profreehost-deploy'),
-    [string]$RemoteDir = '/',
+    [string]$RemoteDir = '/htdocs',
     [switch]$WhatIf
 )
 

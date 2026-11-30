@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       remote_dir:
-        description: 'Remote FTP directory (use /htdocs if / does not work)'
+        description: 'Remote FTP directory (verified: /htdocs is the web root)'
         required: false
-        default: '/'
+        default: '/htdocs'
 
 jobs:
   upload:
