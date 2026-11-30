@@ -36,3 +36,11 @@ jobs:
         run: |
           curl --silent --show-error --ftp-pasv \
             --user "$FTP_USER:$FTP_PASS" "ftp://$FTP_HOST/" | head -60
+
+      - name: Check LipaWin config (invalid body, no payment is sent)
+        run: |
+          curl --silent --show-error -X POST \
+            -H 'Content-Type: application/json' \
+            -d '{}' \
+            -w '\nHTTP %{http_code}\n' \
+            'https://talanta-sports-city-tickets.vercel.app/api/payments/mpesa'
